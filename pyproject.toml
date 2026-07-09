@@ -1,0 +1,25 @@
+[project]
+name = "claude-seo-cn"
+version = "0.1.0"
+description = "面向中国区的 SEO 与 GEO 分析技能（基于 claude-seo fork）"
+requires-python = ">=3.10"
+license = "MIT"
+readme = "README.md"
+authors = [
+  {name = "zbz"}
+]
+keywords = ["seo", "geo", "china-seo", "baidu-seo", "claude-code", "ai-search", "content-platform-seo"]
+
+# 基于 AgriciDaniel/claude-seo (MIT)，见 LICENSE 与 CLAUDE.md 归属说明
+[project.urls]
+Homepage = "https://github.com/pojianchaliao/GEO"
+Repository = "https://github.com/pojianchaliao/GEO"
+Upstream = "https://github.com/AgriciDaniel/claude-seo"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "pojianchaliao-GEO",
+  "owner": {
+    "name": "pojianchaliao"
+  },
+  "metadata": {
+    "description": "面向中国区的 SEO 与 GEO 分析插件（基于 claude-seo fork）。以百度为主并覆盖必应/360/搜狗/神马，国产 AI 搜索 GEO（文心/豆包/Kimi/通义/DeepSeek/元宝/秘塔）与内容平台（小红书/知乎/抖音/公众号/B站）可见性优化。数据源：百度搜索资源平台、Bing Webmaster、5118/爱站/站长之家。保留 Google 能力但默认关闭。"
+  },
+  "plugins": [
+    {
+      "name": "claude-seo-cn",
+      "source": "./",
+      "description": "面向中国区的 SEO/GEO 分析插件（基于 AgriciDaniel/claude-seo，MIT）。百度收录/主动推送、SERP 排名（百度/360/搜狗/神马）、国产 AI 搜索 GEO、内容平台可见性、ICP 备案/移动优先/境内 CDN 检查。沿用上游的无头渲染、内容质量门槛、SSRF+DNS 重绑定安全层。",
+      "author": {
+        "name": "pojianchaliao",
+        "url": "https://github.com/pojianchaliao"
+      },
+      "category": "marketing",
+      "homepage": "https://github.com/pojianchaliao/GEO",
+      "keywords": [
+        "seo",
+        "technical-seo",
+        "content-quality",
+        "e-e-a-t",
+        "schema-markup",
+        "core-web-vitals",
+        "local-seo",
+        "geo",
+        "ai-search",
+        "sitemap",
+        "image-optimization",
+        "image-serp",
+        "google-images",
+        "hreflang",
+        "google-search-console",
+        "pagespeed",
+        "crux",
+        "ga4",
+        "backlinks",
+        "moz",
+        "bing-webmaster",
+        "common-crawl",
+        "backlink-verification",
+        "semantic-clustering",
+        "topic-clusters",
+        "sxo",
+        "search-experience",
+        "drift-monitoring",
+        "ecommerce-seo",
+        "google-shopping",
+        "cultural-profiles",
+        "content-parity",
+        "mcp-extensions",
+        "headless-rendering",
+        "ssrf-safe-fetchers",
+        "ai-citation-optimization",
+        "synthesis-framework"
+      ]
+    }
+  ]
+}
