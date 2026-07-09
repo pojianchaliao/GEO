@@ -216,18 +216,27 @@ claude-seo/
 
 ## Report Generation Rules
 
-- **All SEO reports must use `scripts/google_report.py`** as the canonical report generator
+- **All SEO reports use `scripts/report.py`** as the canonical entrypoint (a thin
+  alias over the `google_report.py` generator — same call surface, neutral
+  Chinese-first branding). Both work; prefer `report.py` in China-market output.
+- **Chinese fonts**: the generator auto-detects an installed CJK font (Source Han
+  Sans / Noto Sans CJK / Microsoft YaHei / SimHei …) via `CJK_FONT` and injects it
+  into both matplotlib charts and the WeasyPrint CSS stacks, so Chinese renders
+  instead of tofu boxes. If no CJK font is installed, install one (e.g. Noto Sans
+  CJK SC) — the report still generates but Chinese glyphs will be missing.
 - **Dependencies**: `matplotlib>=3.8.0` (charts) + `weasyprint>=61.0` (HTML-to-PDF), both in `requirements.txt`
 - **Format**: A4 PDF via WeasyPrint + matplotlib charts at 200 DPI
-- **Style**: Clean white title page with navy (#1e3a5f) accent, Times New Roman body font
+- **Style**: Clean white title page with navy (#1e3a5f) accent, CJK sans body font (Times New Roman fallback for Latin)
 - **Color palette**: Navy #1e3a5f (headers), dark gold #b8860b (accents), forest green #2d6a4f (pass), warm amber #d4740e (warnings), deep red #c53030 (fail), warm cream #faf9f7 (backgrounds)
 - **Structure**: Title page → TOC with scores → Executive Summary → Data sections → Recommendations → Methodology
 - **Charts**: 85% width, max-height 120mm, figure captions on every chart, saved to `charts/` at 200 DPI
 - **No `page-break-inside: avoid`** on any element (causes white gaps in WeasyPrint)
 - **Post-generation review**: `_review_pdf()` runs automatically, checking for empty images, thin sections, duplicates
 - **Before presenting any PDF to the user**: verify the review passes (`"status": "PASS"`)
-- **Cross-skill enforcement**: After completing ANY analysis command (audit, page, technical, content, schema, geo, local, maps), offer: "Generate a PDF report? Use `/seo google report`"
-- **Google logo** appears on title page when using Google API data ("Powered by Google APIs")
+- **Cross-skill enforcement**: After completing ANY analysis command (audit, page, technical, content, schema, geo-cn, platform, baidu, local), offer: "生成 PDF 报告？"
+- **No Google branding by default**: the "Powered by Google APIs" logo appears on the
+  title page ONLY in a dual-stack audit that actually used Google API data. For a
+  normal China-market audit, do not surface Google branding.
 
 ## Ecosystem
 

@@ -1,33 +1,66 @@
 ![Claude SEO cover: a Claude Code command palette with /seo audit, schema, geo, content, and backlinks commands over a dark CRT panel](assets/cover.svg)
 
-# Claude SEO: SEO Skill for Claude Code
+# Claude SEO CN：面向中国区的 SEO / GEO 技能
 
-**Claude SEO is an open-source SEO analysis plugin for [Claude Code](https://claude.ai/claude-code).** It runs 25 sub-skills and 18 specialist agents in parallel across technical SEO, content quality (E-E-A-T), Schema.org markup, AI search optimization (GEO), local SEO, e-commerce, and international SEO. Every audit produces a prioritized action plan with testable recommendations grounded in primary-source guidance from Google.
+**Claude SEO CN 是 [Claude Code](https://claude.ai/claude-code) 的中国区 SEO/GEO 分析插件**，
+fork 自 [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo)（MIT）。它把优化目标
+从 Google 生态切换到中国生态：
 
-[![CI](https://github.com/AgriciDaniel/claude-seo/actions/workflows/ci.yml/badge.svg)](https://github.com/AgriciDaniel/claude-seo/actions/workflows/ci.yml)
+- **传统搜索**：百度（主）、必应、360、搜狗、神马 —— 收录、排名、主动推送、站长工具
+- **国产 AI 搜索 GEO**：文心 / 豆包 / Kimi / 通义 / DeepSeek / 元宝 / 秘塔 —— 被 AI 引用的可见性
+- **内容平台 SEO**：小红书 / 知乎 / 抖音 / 公众号 / B站 —— 站内搜索与 AI 引用
+- **中国特化**：ICP 备案检测、移动优先、境内 CDN 对收录的影响
+- **数据源**：百度搜索资源平台、Bing Webmaster、5118 / 爱站 / 站长之家；无官方 API 的引擎走安全抓取
+
+每次审计输出按 Critical/High/Medium/Low 分级、可证伪的行动计划。**保留 Google 能力但默认关闭**（出海双栈可手动开启）。
+
 [![Claude Code Skill](https://img.shields.io/badge/Claude%20Code-Skill-blue)](https://claude.ai/claude-code)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/github/v/release/AgriciDaniel/claude-seo)](https://github.com/AgriciDaniel/claude-seo/releases)
-[![Tests](https://img.shields.io/badge/tests-326%20passing-brightgreen)](tests/)
-[![Community](https://img.shields.io/badge/AI%20Marketing%20Hub-Pro%20community-purple)](https://www.skool.com/ai-marketing-hub-pro)
+[![Based on](https://img.shields.io/badge/fork%20of-AgriciDaniel%2Fclaude--seo-lightgrey)](https://github.com/AgriciDaniel/claude-seo)
 
-> **Two versions of this skill.**
-> - 🌐 **Public open-source** → [`AgriciDaniel/claude-seo`](https://github.com/AgriciDaniel/claude-seo): MIT, public releases, no membership. Use this if you want stable + downloadable.
-> - 🔒 **Community private mirror** → [`AI-Marketing-Hub/claude-seo`](https://github.com/AI-Marketing-Hub/claude-seo): early access to upcoming features and direct collaboration with the [AI Marketing Hub Pro](https://www.skool.com/ai-marketing-hub-pro) community. Requires membership.
+> **关于本项目**：这是一个独立 fork，专注中国区搜索与 AI 生态，与上游 `AgriciDaniel/claude-seo`
+> 共享 3 层架构（directive / orchestration / execution）与安全层（SSRF + DNS 重绑定防护），
+> 但新增百度/国产 AI 搜索/内容平台的适配层。原作者版权见 [LICENSE](LICENSE)。
+>
+> 下文「Who this is for」及之后的章节多为上游继承内容（英文），中国区特有能力见上方要点与
+> 下面的「安装 / 快速开始」。
 
-### Why Claude SEO
+### 为什么用 Claude SEO CN
 
-- **AI-search first.** Aligned with [Google's AI Optimization Guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide). Question-based citability scoring, primary-source evidence on llms.txt, IPTC `TrainedAlgorithmicMedia` for AI-generated product images, agent-friendly page checks per [web.dev](https://web.dev/).
-- **Parallel execution.** Full site audits spawn up to 15 specialist agents simultaneously. Site-level audits complete in minutes rather than hours.
-- **Falsifiable, not promotional.** Every recommendation carries the first-principle observation it rests on, its dependency relationships, an explicit "how would we know this failed?" check, and a leading indicator. See [Methodology](#methodology).
+- **中国生态优先**：robots/收录以百度为准，覆盖 360/搜狗/神马；GEO 面向国产 AI 搜索。
+- **AI 搜索(GEO)**：页面可引用性评分（零配置）+ 对 DeepSeek/Kimi/通义/豆包/文心 的真实引用探测。
+- **内容平台**：小红书/知乎/抖音/公众号/B站 的站内 SEO —— 这是中国自然流量的主战场。
+- **并行执行**：全站审计并发派发多个专项子代理，分钟级完成。
+- **可证伪**：每条建议附带第一性观察、依赖关系、"如何判断它失败"的检验与可监控的先行指标。
 
-### Real results
+## 安装
 
-![Google Search Console clicks and impressions for a three-month-old site climbing from launch to steady organic growth between 23 March and 12 June 2026](assets/growth-3-months.png)
+```bash
+# Unix / macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/pojianchaliao/GEO/main/install.sh | bash
 
-Google Search Console for a site started 23 March 2026 and run on this workflow: total clicks and impressions across its first three months, through 12 June 2026.
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/pojianchaliao/GEO/main/install.ps1 | iex
+```
 
-> Using Codex instead of Claude Code? Use [Codex SEO](https://github.com/AgriciDaniel/codex-seo), the Codex-first port with TOML agents, plugin packaging, deterministic runners, and the same SEO workflow surface.
+> 提示：安装前请先审阅脚本。需要 Python 3.10+ 与 git。中文报告需系统装有 CJK 字体
+> （如 Noto Sans CJK SC / 思源黑体 / 微软雅黑）——生成器会自动探测使用。
+
+## 快速开始
+
+```text
+/seo audit https://www.example.cn          # 全站审计（百度优先 + AI GEO + ICP/移动检查）
+/seo baidu <url>                           # 百度收录/排名/主动推送（配置 token 后）
+/seo geo-cn https://example.cn/article     # 国产 AI 搜索可引用性评分 + 引用探测
+/seo platform <小红书/知乎/抖音链接> 关键词  # 内容平台站内 SEO 诊断
+```
+
+配置数据源（可选，逐级增强）：
+
+```bash
+python3 ~/.claude/skills/seo/scripts/baidu_auth.py --setup     # 百度/5118/爱站/站长之家
+python3 ~/.claude/skills/seo/scripts/geo_cn_probe.py engines   # 查看 AI 引擎配置状态
+```
 
 ## Who this is for
 

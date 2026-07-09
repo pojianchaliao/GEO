@@ -95,11 +95,45 @@ def _rating_css_class(rating):
 
 # ─── Chart Setup ─────────────────────────────────────────────────────────────
 
+# Preferred CJK font families, in priority order. The first one actually
+# installed on the system is used for both matplotlib charts and the WeasyPrint
+# CSS stacks, so Chinese report text renders instead of showing tofu boxes.
+_CJK_FONT_CANDIDATES = [
+    "Source Han Sans SC", "Source Han Sans CN", "思源黑体",
+    "Noto Sans CJK SC", "Noto Sans SC",
+    "Microsoft YaHei", "微软雅黑",
+    "PingFang SC", "Hiragino Sans GB",
+    "WenQuanYi Zen Hei", "WenQuanYi Micro Hei",
+    "SimHei", "黑体", "SimSun", "宋体",
+]
+
+
+def _detect_cjk_font():
+    """Return the first installed CJK font family name, or None if none found."""
+    try:
+        from matplotlib import font_manager
+        installed = {f.name for f in font_manager.fontManager.ttflist}
+    except Exception:
+        return None
+    for name in _CJK_FONT_CANDIDATES:
+        if name in installed:
+            return name
+    return None
+
+
+# Resolved once at import; consumed by matplotlib config and CSS builders.
+CJK_FONT = _detect_cjk_font()
+
+
 def _setup_matplotlib():
-    """Configure matplotlib for professional chart output."""
+    """Configure matplotlib for professional chart output (CJK-aware)."""
+    # Put the detected CJK font first so Chinese axis labels/titles render.
+    serif_stack = ["DejaVu Serif", "Times New Roman", "Georgia"]
+    if CJK_FONT:
+        serif_stack = [CJK_FONT] + serif_stack
     plt.rcParams.update({
         "font.family": "serif",
-        "font.serif": ["DejaVu Serif", "Times New Roman", "Georgia"],
+        "font.serif": serif_stack,
         "font.size": 11,
         "axes.titlesize": 14,
         "axes.titleweight": "bold",
@@ -109,6 +143,8 @@ def _setup_matplotlib():
         "axes.grid": False,
         "axes.spines.top": False,
         "axes.spines.right": False,
+        # Minus sign renders as a box in many CJK fonts; use ASCII hyphen.
+        "axes.unicode_minus": False,
     })
 
 
@@ -376,8 +412,11 @@ def _build_css(domain: str) -> str:
     from the dexdia.com audit report are preserved with the WeasyPrint-safe
     patterns (div.section for page-break, float:right for badges,
     display:table for two-column layouts).
+
+    A detected CJK font (CJK_FONT) is injected into the serif stacks by
+    _inject_cjk_css so Chinese report text renders under WeasyPrint.
     """
-    return f"""\
+    css = f"""\
   @page {{
     size: A4;
     margin: 22mm 18mm 25mm 18mm;
@@ -394,7 +433,7 @@ def _build_css(domain: str) -> str:
       font-family: 'DejaVu Serif', 'Times New Roman', Georgia, serif;
     }}
     @bottom-right {{
-      content: "{domain} Google SEO Report";
+      content: "{domain} SEO/GEO 报告";
       font-size: 8pt;
       color: #cbd5e1;
       font-family: 'DejaVu Serif', 'Times New Roman', Georgia, serif;
@@ -905,6 +944,26 @@ def _build_css(domain: str) -> str:
     border-top: 1px solid #d6d3cc;
   }}
 """
+    return _inject_cjk_css(css)
+
+
+def _inject_cjk_css(css: str) -> str:
+    """
+    Prepend the detected CJK font to every serif font-family stack so Chinese
+    text renders under WeasyPrint. No-op when no CJK font is installed (the
+    report still renders; Latin-only content is unaffected).
+    """
+    if not CJK_FONT:
+        return css
+    replacements = {
+        "'Times New Roman', 'DejaVu Serif', Georgia, serif":
+            f"'{CJK_FONT}', 'Times New Roman', 'DejaVu Serif', Georgia, serif",
+        "'DejaVu Serif', 'Times New Roman', Georgia, serif":
+            f"'{CJK_FONT}', 'DejaVu Serif', 'Times New Roman', Georgia, serif",
+    }
+    for old, new in replacements.items():
+        css = css.replace(old, new)
+    return css
 
 
 # ─── HTML Helpers ────────────────────────────────────────────────────────────
@@ -2458,7 +2517,7 @@ def generate_xlsx(data, domain, report_type, output_dir):
     # ── Summary Sheet ─────────────────────────────────────────────────────────
     ws = wb.active
     ws.title = "Summary"
-    ws.append(["Google SEO Report", "", ""])
+    ws.append(["SEO/GEO 报告", "", ""])
     ws.append(["Domain", domain])
     ws.append(["Report Type", report_type])
     ws.append(["Generated", datetime.now().strftime("%Y-%m-%d %H:%M")])
@@ -2580,7 +2639,7 @@ def generate_xlsx(data, domain, report_type, output_dir):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Google SEO Report Generator - Professional PDF/HTML reports"
+        description="SEO/GEO Report Generator (Claude SEO CN) - Professional PDF/HTML/Excel reports"
     )
     parser.add_argument(
         "--type", "-t",

@@ -34,7 +34,9 @@ extension is also installable (see "Optional Extensions" below).
 | `/seo technical <url>` | Technical SEO audit (9 categories) |
 | `/seo content <url>` | E-E-A-T and content quality analysis |
 | `/seo content-brief <topic or url>` | Generate detailed SEO content brief with target keywords, outline, internal links |
-| `/seo geo <url>` | AI Overviews / Generative Engine Optimization |
+| `/seo geo <url>` | AI Overviews / Generative Engine Optimization (国际) |
+| `/seo geo-cn <url>` | 国产 AI 搜索 GEO：可引用性评分 + DeepSeek/Kimi/通义/豆包/文心 引用探测 |
+| `/seo platform <url> [kw]` | 内容平台站内 SEO（小红书/知乎/抖音/公众号/B站）|
 | `/seo plan <business-type>` | Strategic SEO planning |
 | `/seo programmatic [url\|plan]` | Programmatic SEO analysis and planning |
 | `/seo competitor-pages [url\|generate]` | Competitor comparison page generation |
@@ -73,12 +75,17 @@ When the user invokes `/seo audit`, delegate to subagents in parallel:
 8. If Firecrawl MCP available, use `firecrawl_map` to discover all site URLs before analysis
 9. If content strategy signals detected (blog, pillar pages, topic clusters), also spawn seo-cluster agent
 10. If e-commerce detected, also spawn seo-ecommerce agent
-11. If drift baseline exists for this URL (`python3 scripts/drift_history.py <url>`), also spawn seo-drift agent
-12. Always include seo-sxo in full audits (search experience applies to all sites)
-13. Collect results and generate unified report with SEO Health Score (0-100)
-14. **Synthesize via the 10-principle framework** (see "Synthesis Methodology" below) — walk PERCEIVE → ANALYZE → VALIDATE → ACT before bucketing findings into Critical / High / Medium / Low
-15. Create prioritized action plan with dependency sequencing + falsifiability per recommendation
-16. **Offer PDF report**: "Generate a professional PDF report?" — report generation
+11. **Always spawn seo-geo-cn** in China-market audits (国产 AI 搜索可引用性 —
+    Tier 0 page scoring needs no key; citation probes activate when AI engine
+    keys exist). This replaces the Google-centric seo-geo as the primary GEO lens.
+12. If the audit target is a content-platform URL/account (Xiaohongshu/Zhihu/
+    Douyin/WeChat/Bilibili), route to seo-platform instead of a website crawl
+13. If drift baseline exists for this URL (`python3 scripts/drift_history.py <url>`), also spawn seo-drift agent
+14. Always include seo-sxo in full audits (search experience applies to all sites)
+15. Collect results and generate unified report with SEO Health Score (0-100)
+16. **Synthesize via the 10-principle framework** (see "Synthesis Methodology" below) — walk PERCEIVE → ANALYZE → VALIDATE → ACT before bucketing findings into Critical / High / Medium / Low
+17. Create prioritized action plan with dependency sequencing + falsifiability per recommendation
+18. **Offer PDF report**: "Generate a professional PDF report?" — report generation
     still uses the upstream `scripts/google_report.py` generator (Chinese-font
     localization + rename is a later phase); do not surface Google branding for a
     China-market audit
@@ -233,7 +240,9 @@ orchestrate itself, so it is not enumerated below.
 6. **seo-schema** -- Schema markup detection and generation
 7. **seo-images** -- Image optimization, SERP analysis, file optimization
 8. **seo-sitemap** -- Sitemap analysis and generation
-9. **seo-geo** -- AI Overviews / GEO optimization
+9. **seo-geo** -- AI Overviews / GEO optimization (international; off by default)
+9b. **seo-geo-cn** -- 国产 AI 搜索 GEO：可引用性评分 + DeepSeek/Kimi/通义/豆包/文心 引用探测
+9c. **seo-platform** -- 内容平台站内 SEO（小红书/知乎/抖音/公众号/B站）
 10. **seo-plan** -- Strategic planning with templates
 11. **seo-programmatic** -- Programmatic SEO analysis and planning
 12. **seo-competitor-pages** -- Competitor comparison page generation
@@ -268,6 +277,8 @@ auto-routes to those triggers, not through `/seo <name>`.
 
 For parallel analysis during audits:
 - `seo-baidu` -- China search: Baidu index submission (主动推送), SERP rank across Baidu/360/Sogou/Shenma, third-party keyword/BR data, ICP/mobile/CDN checks (always spawned in China-market audits; self-detects credential tier)
+- `seo-geo-cn` -- China AI-search GEO: page AI-citability score (Tier 0, no key) + citation probes across DeepSeek/Kimi/Qwen/Doubao/ERNIE (always spawned in China-market audits)
+- `seo-platform` -- Content-platform in-platform SEO for Xiaohongshu/Zhihu/Douyin/WeChat/Bilibili (spawned when target is a content-platform URL/account)
 - `seo-technical` -- Crawlability, indexability, security, CWV
 - `seo-content` -- E-E-A-T, readability, thin content
 - `seo-schema` -- Detection, validation, generation
