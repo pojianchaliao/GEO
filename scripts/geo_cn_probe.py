@@ -320,6 +320,8 @@ def main():
     p_probe.add_argument("--query", required=True, help="The search-style question to ask")
     p_probe.add_argument("--target", required=True, help="Target domain (or brand) to detect")
     p_probe.add_argument("--brand", help="Optional brand name to also match in the answer")
+    p_probe.add_argument("--timeout", type=int, default=60,
+                         help="Request timeout in seconds (raise for slow reasoning models)")
     p_probe.add_argument("--json", action="store_true")
 
     p_cit = sub.add_parser("citability", help="Score a page's AI-citation readiness (no key)")
@@ -333,7 +335,8 @@ def main():
         return
 
     if args.command == "probe":
-        res = probe(args.engine, args.query, args.target, brand=args.brand)
+        res = probe(args.engine, args.query, args.target, brand=args.brand,
+                    timeout=args.timeout)
         if args.json:
             print(json.dumps(res, indent=2, ensure_ascii=False))
         else:
